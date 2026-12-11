@@ -5,9 +5,12 @@ Launcher Windows (C# + WPF/.NET 8) untuk aplikasi Laravel **SIBANSOS SBD** — d
 ## Status
 
 - **Fase 1 (selesai):** UI dashboard, deteksi XAMPP (berlapis + pilihan folder manual), pemeriksaan PHP (versi + ekstensi wajib), status Apache (tidak wajib) dan MySQL, pemeriksaan database `sibansos_db`, START/STOP server Laravel via Windows Job Object (seluruh pohon proses mati bersama), health-check HTTP, buka browser otomatis, single-instance, dialog konfirmasi tutup saat server berjalan.
-- **Fase berikutnya:** setup pertama kali (buat database, `.env`, `APP_KEY`, migrasi, admin pertama), backup/restore, updater GitHub, installer.
+- **Fase 2 (selesai):** penyiapan pertama kali satu kali klik — buat database + user aplikasi MySQL, tulis `.env`, `APP_KEY`, migrasi awal, seed peran/pengaturan (tanpa data demo), junction storage, akun administrator pertama.
+- **Fase 3 (selesai):** backup & pulihkan — dump MySQL (mysqldump XAMPP) + zip `.env`/dokumen + manifest SHA-256 terverifikasi; restore dengan konfirmasi dan backup pengaman otomatis sebelumnya.
+- **Fase 4 (selesai):** updater GitHub — cek rilis terbaru, dialog versi/ukuran, backup, verifikasi SHA-256, pasang tanpa menimpa `.env`/`storage`/database, migrasi, health-check, rollback otomatis bila gagal. Rilis aplikasi dibangun oleh GitHub Actions (lihat `.github/workflows/release.yml` di repo aplikasi): tag `v*` → test suite sebagai gate → zip aplikasi + `manifest.json` + SHA-256.
+- **Fase 5 (selesai):** installer Windows Inno Setup (`installer/SibansosLauncher.iss`) — memasang `SibansosLauncher.exe` ke `C:\SIBANSOS-SBD` dengan shortcut Desktop; folder aplikasi (`app\`), data, dan backup tidak dihapus saat uninstall.
 
-Tombol *Periksa Pembaruan* dan *Backup* pada UI sengaja nonaktif pada Fase 1.
+Mode uji internal (tanpa UI): `--selftest`, `--selftest-setup`, `--selftest-backup`, `--selftest-update` (hasil JSON via `--selftest-out=<path>`).
 
 ## Keputusan desain (disepakati)
 
@@ -32,3 +35,11 @@ dotnet publish -c Release -r win-x64 --self-contained `
 ```
 
 Pengaturan lokal (lokasi XAMPP terdeteksi, folder aplikasi, port) disimpan di `%LOCALAPPDATA%\SibansosLauncher\settings.json`. Kata sandi database dan `APP_KEY` tidak pernah ditulis ke log.
+
+### Installer Windows (Inno Setup)
+
+```powershell
+# Setelah publish single-file ke dist\Fase1:
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\SibansosLauncher.iss
+# Hasil: dist\installer\SIBANSOS-SBD-Launcher-Setup-0.1.0.exe
+```
