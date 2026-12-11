@@ -12,6 +12,9 @@ public sealed class LauncherSettings
 
     public int Port { get; set; } = 8000;
 
+    /// <summary>Versi aplikasi terpasang menurut launcher (diperbarui setelah update berhasil).</summary>
+    public string? InstalledAppVersion { get; set; }
+
     private static string DirectoryPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "SibansosLauncher");

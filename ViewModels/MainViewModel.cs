@@ -42,6 +42,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _settings = LauncherSettings.Load();
         _server.OutputReceived += OnServerOutput;
         _server.Exited += OnServerExited;
+        RefreshAppVersionText();
 
         RefreshCommand = new RelayCommand(() => _ = RefreshAllAsync(), () => !IsBusy);
         StartCommand = new RelayCommand(() => _ = StartAsync(), () => CanStart && !IsServerRunning && !IsBusy);
@@ -50,6 +51,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         PickXamppCommand = new RelayCommand(PickXamppFolder);
         OpenSetupCommand = new RelayCommand(OpenSetup, () => _xampp is not null && !IsServerRunning);
         OpenBackupCommand = new RelayCommand(OpenBackup, () => _xampp is not null && !IsBusy);
+        OpenUpdateCommand = new RelayCommand(() => _ = CheckUpdateAsync(), () => !IsBusy && !IsServerRunning);
 
         _ = RefreshAllAsync();
     }
@@ -112,6 +114,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand PickXamppCommand { get; }
     public ICommand OpenSetupCommand { get; }
     public ICommand OpenBackupCommand { get; }
+    public ICommand OpenUpdateCommand { get; }
+
+    private string _appVersionText = "";
+    public string AppVersionText { get => _appVersionText; private set => SetField(ref _appVersionText, value); }
+
+    public void RefreshAppVersionText()
+    {
+        var version = UpdateService.ReadInstalledVersion(_settings.AppPath, _settings);
+        AppVersionText = string.IsNullOrWhiteSpace(version) ? "Aplikasi: belum diketahui" : $"Aplikasi v{version}";
+    }
 
     public async Task RefreshAllAsync()
     {
@@ -247,10 +259,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         Message = "Menjalankan aplikasi… mohon tunggu.";
         try
         {
-            var url = await _server.StartAsync(_settings.AppPath, _xampp.PhpExe, _settings.Port);
-            IsServerRunning = true;
-            CanStart = false;
-            ServerCard.Set(StatusKind.Ready, "Sedang berjalan", url);
+            var url = await StartServerOnlyAsync();
             Message = "Aplikasi sedang berjalan. Browser akan dibuka.";
             AppendLog($"Server siap di {url}");
             OpenBrowser();
@@ -267,6 +276,86 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             ServerCard.Set(StatusKind.Error, "Gagal berjalan", "");
             Message = $"Aplikasi gagal berjalan ({ex.GetType().Name}). Periksa kembali, atau lihat log server.";
             AppendLog($"START gagal: {ex.GetType().Name}: {ex.Message}");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Menjalankan server tanpa membuka browser (dipakai juga oleh updater).</summary>
+    public async Task<string> StartServerOnlyAsync()
+    {
+        if (_xampp is null)
+        {
+            throw new InvalidOperationException("XAMPP belum ditemukan.");
+        }
+
+        var url = await _server.StartAsync(_settings.AppPath, _xampp.PhpExe, _settings.Port);
+        IsServerRunning = true;
+        CanStart = false;
+        ServerCard.Set(StatusKind.Ready, "Sedang berjalan", url);
+        return url;
+    }
+
+    private async Task CheckUpdateAsync()
+    {
+        if (_xampp is null)
+        {
+            Message = "XAMPP belum ditemukan. Periksa kembali atau pilih folder XAMPP terlebih dulu.";
+            return;
+        }
+
+        IsBusy = true;
+        Message = "Memeriksa pembaruan terbaru di GitHub…";
+        try
+        {
+            var current = UpdateService.ReadInstalledVersion(_settings.AppPath, _settings) ?? "0.0.0";
+            var latest = await UpdateService.CheckLatestAsync();
+            if (latest is null)
+            {
+                Message = "Tidak dapat memeriksa pembaruan. Periksa koneksi internet, lalu coba lagi.";
+                return;
+            }
+
+            if (!UpdateService.IsNewer(current, latest.Version))
+            {
+                Message = $"Aplikasi sudah versi terbaru (v{latest.Version}).";
+                return;
+            }
+
+            var window = new UpdateWindow(
+                currentVersion: current,
+                manifest: latest,
+                xampp: _xampp,
+                settings: _settings,
+                stopServer: () =>
+                {
+                    if (_server.IsRunning)
+                    {
+                        StopServer();
+                    }
+
+                    return Task.CompletedTask;
+                },
+                startServer: StartServerOnlyAsync)
+            { Owner = Application.Current?.MainWindow };
+
+            if (window.ShowDialog() == true)
+            {
+                _settings.InstalledAppVersion = latest.Version;
+                _settings.Save();
+                RefreshAppVersionText();
+                Message = $"Pembaruan ke v{latest.Version} selesai.";
+            }
+            else
+            {
+                Message = "Semua siap. Klik START APLIKASI untuk menjalankan.";
+            }
+        }
+        catch (Exception)
+        {
+            Message = "Pemeriksaan pembaruan gagal. Periksa koneksi internet, lalu coba lagi.";
         }
         finally
         {
