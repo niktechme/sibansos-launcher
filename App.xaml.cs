@@ -13,6 +13,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        if (e.Args.Any(a => a.Equals("--selftest-backup", StringComparison.OrdinalIgnoreCase)))
+        {
+            var exitCode = await SelfTestBackupRunner.RunAsync(e.Args);
+            Shutdown(exitCode);
+            return;
+        }
+
         if (e.Args.Any(a => a.Equals("--selftest-setup", StringComparison.OrdinalIgnoreCase)))
         {
             var exitCode = await SelfTestSetupRunner.RunSetupAsync(e.Args);

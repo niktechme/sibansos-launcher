@@ -49,6 +49,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         OpenBrowserCommand = new RelayCommand(OpenBrowser, () => IsServerRunning);
         PickXamppCommand = new RelayCommand(PickXamppFolder);
         OpenSetupCommand = new RelayCommand(OpenSetup, () => _xampp is not null && !IsServerRunning);
+        OpenBackupCommand = new RelayCommand(OpenBackup, () => _xampp is not null && !IsBusy);
 
         _ = RefreshAllAsync();
     }
@@ -110,6 +111,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand OpenBrowserCommand { get; }
     public ICommand PickXamppCommand { get; }
     public ICommand OpenSetupCommand { get; }
+    public ICommand OpenBackupCommand { get; }
 
     public async Task RefreshAllAsync()
     {
@@ -313,6 +315,30 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
 
         var window = new SetupWindow(_xampp, _settings) { Owner = Application.Current?.MainWindow };
+        if (window.ShowDialog() == true)
+        {
+            _ = RefreshAllAsync();
+        }
+    }
+
+    private void OpenBackup()
+    {
+        if (_xampp is null)
+        {
+            Message = "XAMPP belum ditemukan. Periksa kembali atau pilih folder XAMPP terlebih dulu.";
+            return;
+        }
+
+        var window = new BackupWindow(_xampp, _settings, () =>
+        {
+            if (_server.IsRunning)
+            {
+                StopServer();
+            }
+
+            return Task.CompletedTask;
+        })
+        { Owner = Application.Current?.MainWindow };
         if (window.ShowDialog() == true)
         {
             _ = RefreshAllAsync();

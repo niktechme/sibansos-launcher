@@ -117,8 +117,8 @@
                 <Button Content="↻ Periksa Kembali" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" Padding="16,8" Margin="0,0,10,0" />
                 <Button Content="Periksa Pembaruan" Style="{StaticResource SecondaryButton}" IsEnabled="False" Padding="16,8" Margin="0,0,10,0"
                         ToolTip="Tersedia pada tahap berikutnya" />
-                <Button Content="Backup" Style="{StaticResource SecondaryButton}" IsEnabled="False" Padding="16,8"
-                        ToolTip="Tersedia pada tahap berikutnya" />
+                <Button Content="Backup" Style="{StaticResource SecondaryButton}" Command="{Binding OpenBackupCommand}" Padding="16,8"
+                        ToolTip="Buat dan pulihkan backup database + dokumen" />
                 <Button Content="Pilih Folder XAMPP…" Style="{StaticResource SecondaryButton}" Command="{Binding PickXamppCommand}" Padding="16,8" Margin="10,0,0,0"
                         ToolTip="Bila XAMPP terpasang di lokasi lain" />
                 <Button Content="Siapkan Aplikasi (Pertama Kali)" Style="{StaticResource PrimaryButton}" Background="{StaticResource GoldBrush}" Foreground="{StaticResource NavyBrush}"
