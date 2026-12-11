@@ -48,6 +48,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         StopCommand = new RelayCommand(StopServer, () => IsServerRunning);
         OpenBrowserCommand = new RelayCommand(OpenBrowser, () => IsServerRunning);
         PickXamppCommand = new RelayCommand(PickXamppFolder);
+        OpenSetupCommand = new RelayCommand(OpenSetup, () => _xampp is not null && !IsServerRunning);
 
         _ = RefreshAllAsync();
     }
@@ -74,6 +75,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool IsServerRunning { get => _isServerRunning; private set { SetField(ref _isServerRunning, value); RaiseCanExecuteChanged(); } }
 
     public bool CanStart { get => _canStart; private set { SetField(ref _canStart, value); RaiseCanExecuteChanged(); } }
+
+    private bool _showSetupButton;
+    public bool ShowSetupButton { get => _showSetupButton; private set { SetField(ref _showSetupButton, value); RaiseCanExecuteChanged(); } }
 
     private string _message = "Memeriksa kesiapan aplikasi…";
     public string Message { get => _message; private set => SetField(ref _message, value); }
@@ -105,6 +109,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand StopCommand { get; }
     public ICommand OpenBrowserCommand { get; }
     public ICommand PickXamppCommand { get; }
+    public ICommand OpenSetupCommand { get; }
 
     public async Task RefreshAllAsync()
     {
@@ -117,6 +122,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         try
         {
             SetAllChecking();
+            ShowSetupButton = false;
 
             _xampp = XamppDetector.Detect(_settings.XamppPath);
             if (_xampp is null)
@@ -173,9 +179,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             var envPath = Path.Combine(_settings.AppPath, ".env");
             if (!File.Exists(envPath))
             {
-                DatabaseCard.Set(StatusKind.Error, "Pengaturan aplikasi belum ada", "Folder aplikasi belum disiapkan.");
+                DatabaseCard.Set(StatusKind.Error, "Pengaturan aplikasi belum ada", "Klik Siapkan Aplikasi untuk membuat otomatis.");
                 CanStart = false;
-                Message = "Pengaturan aplikasi (.env) belum ditemukan pada folder aplikasi. Penyiapan pertama kali tersedia pada fase berikutnya.";
+                ShowSetupButton = true;
+                Message = "Pengaturan aplikasi (.env) belum ditemukan. Klik tombol “Siapkan Aplikasi (Pertama Kali)” — launcher akan membuat database dan pengaturan secara otomatis.";
                 return;
             }
 
@@ -209,9 +216,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             }
 
             CanStart = _databaseReady;
+            ShowSetupButton = !_databaseReady;
             Message = _databaseReady
                 ? "Semua siap. Klik START APLIKASI untuk menjalankan."
-                : db.FriendlyMessage;
+                : db.FriendlyMessage + " Klik “Siapkan Aplikasi (Pertama Kali)” untuk membuat otomatis.";
         }
         catch (Exception ex)
         {
@@ -293,6 +301,21 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         catch
         {
             Message = $"Browser gagal dibuka otomatis. Buka manual: {url}";
+        }
+    }
+
+    private void OpenSetup()
+    {
+        if (_xampp is null)
+        {
+            Message = "XAMPP belum ditemukan. Periksa kembali atau pilih folder XAMPP terlebih dulu.";
+            return;
+        }
+
+        var window = new SetupWindow(_xampp, _settings) { Owner = Application.Current?.MainWindow };
+        if (window.ShowDialog() == true)
+        {
+            _ = RefreshAllAsync();
         }
     }
 

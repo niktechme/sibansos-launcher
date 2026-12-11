@@ -8,7 +8,7 @@ public static class ProcessRunner
 {
     public sealed record Result(int ExitCode, string StandardOutput, string StandardError);
 
-    public static async Task<Result> RunAsync(string exePath, string arguments, int timeoutMs = 20000)
+    public static async Task<Result> RunAsync(string exePath, string arguments, int timeoutMs = 20000, string? workingDirectory = null)
     {
         if (!File.Exists(exePath))
         {
@@ -23,6 +23,7 @@ public static class ProcessRunner
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true,
+            WorkingDirectory = workingDirectory ?? Path.GetDirectoryName(exePath) ?? ".",
         };
 
         using var process = Process.Start(psi)

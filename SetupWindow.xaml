@@ -1,0 +1,65 @@
+<Window x:Class="SibansosLauncher.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Siapkan Aplikasi (Pertama Kali)"
+        Width="580" Height="640" MinWidth="520" MinHeight="560"
+        Background="{StaticResource CreamBrush}"
+        FontFamily="Segoe UI"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Siapkan Aplikasi (Pertama Kali)" FontSize="20" FontWeight="Bold" Foreground="{StaticResource NavyBrush}" />
+            <TextBlock Text="Launcher akan membuatkan database, pengaturan, dan akun administrator secara otomatis. Proses ini hanya dilakukan satu kali. Mohon jangan menutup jendela ini selama proses berjalan."
+                       TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0" Foreground="{StaticResource TextBrush}" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,14,0,0">
+            <StackPanel>
+                <TextBlock Text="Kata sandi administrator MySQL (root XAMPP)" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" />
+                <PasswordBox x:Name="RootPasswordBox" Margin="0,4,0,2" Padding="6" FontSize="14" />
+                <TextBlock Text="Biasanya kosong pada XAMPP baru. Isi hanya bila Anda pernah menggantinya di XAMPP. Kata sandi ini tidak disimpan."
+                           FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,10,0,0">
+            <StackPanel>
+                <TextBlock Text="Akun Administrator aplikasi" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource NavyBrush}" />
+                <TextBlock Text="Nama lengkap" Margin="0,8,0,0" />
+                <TextBox x:Name="AdminNameBox" Padding="6" FontSize="14" />
+                <TextBlock Text="Alamat email" Margin="0,8,0,0" />
+                <TextBox x:Name="AdminEmailBox" Padding="6" FontSize="14" />
+                <TextBlock Text="Kata sandi" Margin="0,8,0,0" />
+                <PasswordBox x:Name="AdminPasswordBox" Padding="6" FontSize="14" />
+                <TextBlock Text="Ulangi kata sandi" Margin="0,8,0,0" />
+                <PasswordBox x:Name="AdminPasswordConfirmBox" Padding="6" FontSize="14" />
+                <TextBlock Text="Gunakan kata sandi yang mudah Anda ingat — akun ini adalah pengelola utama aplikasi."
+                           FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="0,10,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Kegiatan penyiapan" FontWeight="SemiBold" Foreground="{StaticResource NavyBrush}" Margin="0,0,0,6" />
+                <ListBox x:Name="StepsList" BorderThickness="0" Background="#FDFBF6" FontFamily="Consolas" FontSize="12" />
+            </DockPanel>
+        </Border>
+
+        <ProgressBar Grid.Row="4" x:Name="SetupProgress" Height="10" Margin="0,12,0,0" IsIndeterminate="True" Visibility="Collapsed" />
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button x:Name="CancelButton" Content="Batal" Style="{StaticResource SecondaryButton}" Padding="20,10" Margin="0,0,10,0" Click="OnCancelClick" />
+            <Button x:Name="StartButton" Content="MULAI SIAPKAN APLIKASI" Style="{StaticResource PrimaryButton}" Background="{StaticResource NavyBrush}" Padding="26,12" Click="OnStartClick" />
+        </StackPanel>
+    </Grid>
+</Window>

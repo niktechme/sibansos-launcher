@@ -121,6 +121,10 @@
                         ToolTip="Tersedia pada tahap berikutnya" />
                 <Button Content="Pilih Folder XAMPP…" Style="{StaticResource SecondaryButton}" Command="{Binding PickXamppCommand}" Padding="16,8" Margin="10,0,0,0"
                         ToolTip="Bila XAMPP terpasang di lokasi lain" />
+                <Button Content="Siapkan Aplikasi (Pertama Kali)" Style="{StaticResource PrimaryButton}" Background="{StaticResource GoldBrush}" Foreground="{StaticResource NavyBrush}"
+                        Command="{Binding OpenSetupCommand}" Padding="18,9" Margin="10,0,0,0" FontSize="14"
+                        Visibility="{Binding ShowSetupButton, Converter={StaticResource BoolToVis}}"
+                        ToolTip="Membuat database, pengaturan, dan akun administrator secara otomatis (sekali saja)" />
             </StackPanel>
         </StackPanel>
 
